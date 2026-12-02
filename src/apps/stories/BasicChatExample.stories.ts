@@ -1224,6 +1224,7 @@ export const BasicExample: Story = {
                 />
                 <ChatInput
                   v-else
+                  :max-length="500"
                   :resolve-edit-last-sent-message="resolveEditLastSentMessage"
                   @send="handleSend"
                 >

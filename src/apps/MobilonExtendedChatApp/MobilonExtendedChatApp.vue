@@ -292,6 +292,7 @@
                   :focus-on-input-area="inputFocus"
                   :selected-channel="selectedDialog"
                   :max-attached-files="5"
+                  :max-length="4000"
                   :resolve-edit-last-sent-message="resolveEditLastSentMessage"
                   @send="addMessage"
                 >

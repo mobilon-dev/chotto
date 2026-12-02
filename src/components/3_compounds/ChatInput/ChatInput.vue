@@ -84,7 +84,7 @@
         />
         <textarea
           ref="refInput"
-          v-model="getMessage().text"
+          :value="getMessage().text"
           rows="1"
           data-testid="chat-input-textarea"
           :disabled="state == 'disabled' || getMessage().isRecording"
@@ -93,7 +93,7 @@
           :placeholder="inputPlaceholder"
           @keydown="onInputKeydown"
           @keydown.enter="keyEnter"
-          @input="sendTyping"
+          @input="onTextareaInput"
           @scroll="syncMirrorScroll"
           @select="updateSelectionState"
           @mouseup="snapCaretAndUpdateSelection"
@@ -131,7 +131,7 @@ import { unref, ref, watch, nextTick, inject, provide, computed, onMounted, onUn
 import type { PropType } from 'vue';
 import { useEmojiNative, useMessageDraft, useImmediateDebouncedRef, hideEditPreview, resolveMessageDraftStore, getDraftFiles, MAX_ATTACHED_FILES, useStartEdit, buildEditPayload, canStartEditLastSent, isEditableLastSentCandidate } from '@/hooks';
 import type { UploadedFile, ResolveEditLastSentMessage } from '@/hooks';
-import { textToAppleEmojiHtml, textContainsEmoji, snapIndexToGrapheme, nextGraphemeIndex, previousGraphemeIndex } from '@/functions/renderAppleEmojis';
+import { textToAppleEmojiHtml, textContainsEmoji, snapIndexToGrapheme, nextGraphemeIndex, previousGraphemeIndex, truncateGraphemes } from '@/functions/renderAppleEmojis';
 import { t } from '../../../locale/useLocale';
 import { IFilePreview, IInputMessage } from '@/types';
 import { SendIcon, ArrowIcon } from './icons';
@@ -395,6 +395,12 @@ const props = defineProps({
     required: false,
     default: MAX_ATTACHED_FILES,
   },
+  /** Максимум графем в тексте; не задано или ≤ 0 — без ограничения */
+  maxLength: {
+    type: Number,
+    required: false,
+    default: undefined,
+  },
   resolveEditLastSentMessage: {
     type: Function as PropType<ResolveEditLastSentMessage>,
     required: false,
@@ -410,6 +416,11 @@ const showDisabledNotice = computed(
 const maxAttachedFiles = computed(() => {
   const n = Number(props.maxAttachedFiles)
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : MAX_ATTACHED_FILES
+})
+
+const effectiveMaxLength = computed(() => {
+  const n = Number(props.maxLength)
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : null
 })
 
 provide('maxAttachedFiles', maxAttachedFiles)
@@ -527,8 +538,13 @@ watch(
 
 watch(
   () => getMessage().text,
-  () => {
+  (text) => {
     const el = refInput.value
+    const clamped = clampTextToMaxLength(text ?? '')
+    if (clamped !== (text ?? '')) {
+      setMessageText(clamped)
+      if (el && el.value !== clamped) el.value = clamped
+    }
     if (!el) return
 
     resizeTextarea(el)
@@ -541,6 +557,15 @@ watch(
   },
   { immediate: true, flush: 'post' }
 );
+
+watch(effectiveMaxLength, () => {
+  const current = getMessage().text ?? ''
+  const clamped = clampTextToMaxLength(current)
+  if (clamped === current) return
+  setMessageText(clamped)
+  const el = refInput.value
+  if (el) el.value = clamped
+})
 
 watch(
   () => getMessage().id,
@@ -603,6 +628,29 @@ function getHeightMeasureTextarea(): HTMLTextAreaElement {
 
 function stripTrailingLineMarks(text: string): string {
   return text.split(TRAILING_LINE_MARK).join('')
+}
+
+function clampTextToMaxLength(text: string): string {
+  const max = effectiveMaxLength.value
+  if (max == null) return text
+  const base = stripTrailingLineMarks(text)
+  const truncated = truncateGraphemes(base, max)
+  if (truncated === base) return text
+  return truncated
+}
+
+function onTextareaInput(event: Event) {
+  const target = event.target as HTMLTextAreaElement
+  const clamped = clampTextToMaxLength(target.value)
+  if (target.value !== clamped) {
+    target.value = clamped
+    const start = Math.min(target.selectionStart ?? clamped.length, clamped.length)
+    const end = Math.min(target.selectionEnd ?? start, clamped.length)
+    target.setSelectionRange(start, end)
+  }
+  setMessageText(clamped)
+  emit('typing', clamped)
+  updateSelectionState()
 }
 
 function applySavedInputHeight(el: HTMLTextAreaElement) {
@@ -708,13 +756,6 @@ watch(
   }
 )
 
-const sendTyping = (event: Event) => {
-  // console.log('typing', event.target.value);
-  const target = event.target as HTMLTextAreaElement;
-  emit('typing', target.value);
-  updateSelectionState()
-}
-
 watch(
   attachedFiles,
   (files, prev) => {
@@ -758,7 +799,9 @@ const keyEnter = (event: KeyboardEvent) => {
       const caret = refInput.value.selectionStart
       if (caret != null) {
         refInput.value.setRangeText('\n', caret, caret, 'end')
-        setMessageText(refInput.value.value)
+        const nextText = clampTextToMaxLength(refInput.value.value)
+        refInput.value.value = nextText
+        setMessageText(nextText)
       }
     }
     event.preventDefault()
@@ -773,15 +816,16 @@ const handleFormatApplied = (data: { format: string; selectedText: string; start
   // Обновляем текст в textarea и draft после форматирования
   if (refInput.value) {
     const oldText = refInput.value.value;
-    refInput.value.value = data.newText;
+    const newText = clampTextToMaxLength(data.newText);
+    refInput.value.value = newText;
     
     // Вычисляем новую позицию курсора
     // Длина старого текста до выделения + длина нового отформатированного текста
-    const formattedLength = data.newText.length - (oldText.length - (data.end - data.start));
-    const newEnd = data.start + formattedLength;
+    const formattedLength = newText.length - (oldText.length - (data.end - data.start));
+    const newEnd = Math.min(data.start + formattedLength, newText.length);
     
     // Обновляем текст в draft
-    setMessageText(data.newText);
+    setMessageText(newText);
     
     // Устанавливаем курсор и фокус после обновления
     nextTick(() => {

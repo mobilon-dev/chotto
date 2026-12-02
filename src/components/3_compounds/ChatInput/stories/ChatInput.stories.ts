@@ -15,3 +15,9 @@ export const Standard: Story = {
   args: {
   },
 };
+
+export const WithMaxLength: Story = {
+  args: {
+    maxLength: 120,
+  },
+};

@@ -95,6 +95,24 @@ describe('ChatInput smoke', () => {
     wrapper.unmount()
   })
 
+  it('maxLength обрезает текст при вводе и при setMessageText', async () => {
+    const id = `ci-maxlen-${Date.now()}`
+    const wrapper = mountChatInput(id, { maxLength: 5 })
+    const { setMessageText, getMessage } = useMessageDraft(id)
+
+    setMessageText('abcdef')
+    await wrapper.vm.$nextTick()
+    await wrapper.vm.$nextTick()
+    expect(getMessage().text).toBe('abcde')
+
+    const textarea = wrapper.find('[data-testid="chat-input-textarea"]').element as HTMLTextAreaElement
+    textarea.value = '123456'
+    await wrapper.find('[data-testid="chat-input-textarea"]').trigger('input')
+    await wrapper.vm.$nextTick()
+    expect(getMessage().text).toBe('12345')
+    wrapper.unmount()
+  })
+
   it('в disabled показывает только пояснение без поля и кнопки отправки', () => {
     const id = `ci-disabled-${Date.now()}`
     const wrapper = mountChatInput(id, {

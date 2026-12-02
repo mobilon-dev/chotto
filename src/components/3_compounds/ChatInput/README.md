@@ -33,6 +33,8 @@
 - `state` (String, optional) - состояние компонента ('active', 'disabled')
 - `focusOnInputArea` (Boolean, optional) - фокус на поле ввода
 - `disabledPlaceholder` (String, optional) - текст placeholder при отключенном состоянии
+- `maxLength` (Number, optional) - максимальная длина текста в графемах (эмодзи = 1 символ); без пропа ограничения нет
+- `maxAttachedFiles` (Number, optional) - лимит вложений (по умолчанию 5)
 
 ## Слоты
 
