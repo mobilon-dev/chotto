@@ -113,6 +113,29 @@ export function previousGraphemeIndex(text: string, index: number): number {
   return code >= 0xdc00 && code <= 0xdfff ? index - 2 : index - 1
 }
 
+export function countGraphemes(text: string): number {
+  if (!text) return 0
+  if (graphemeSegmenter) {
+    return [...graphemeSegmenter.segment(text)].length
+  }
+  return [...text].length
+}
+
+/** Обрезает строку до max графем (эмодзи считаются за один символ). */
+export function truncateGraphemes(text: string, max: number): string {
+  if (max <= 0 || !text) return ''
+  if (countGraphemes(text) <= max) return text
+  if (graphemeSegmenter) {
+    let count = 0
+    for (const { index: start } of graphemeSegmenter.segment(text)) {
+      if (count === max) return text.slice(0, start)
+      count++
+    }
+    return text
+  }
+  return [...text].slice(0, max).join('')
+}
+
 /** Имена файлов emoji-datasource совпадают с полем u: все codepoints через дефис, включая fe0f/fe0e */
 export function emojiToAppleCode(
   emoji: string,

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   APPLE_EMOJI_CDN,
+  countGraphemes,
   normalizeEmojiCdn,
   textContainsEmoji,
   textToAppleEmojiHtml,
+  truncateGraphemes,
 } from '../renderAppleEmojis'
 
 describe('renderAppleEmojis helpers', () => {
@@ -29,6 +31,12 @@ describe('renderAppleEmojis helpers', () => {
 
   it('textToAppleEmojiHtml: обычный текст без эмодзи экранируется', () => {
     expect(textToAppleEmojiHtml('a < b')).toBe('a &lt; b')
+  })
+
+  it('truncateGraphemes и countGraphemes', () => {
+    expect(countGraphemes('ab')).toBe(2)
+    expect(truncateGraphemes('abcde', 3)).toBe('abc')
+    expect(truncateGraphemes('a😀b', 2)).toBe('a😀')
   })
 
   it('textToAppleEmojiHtml: emoji заменяется на img-слот', () => {
