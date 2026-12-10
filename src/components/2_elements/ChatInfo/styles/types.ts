@@ -19,6 +19,8 @@ export interface ChatInfoThemeCSSVariables {
   '--chotto-chatinfo-container-backdrop-filter': string;
   /** Максимальная высота контейнера информации о чате */
   '--chotto-chatinfo-container-max-height': string;
+  /** Запрет сжатия контейнера информации о чате во flex-колонке */
+  '--chotto-chatinfo-container-flex-shrink': string;
   /** Тень контейнера информации о чате */
   '--chotto-chatinfo-container-box-shadow': string;
 

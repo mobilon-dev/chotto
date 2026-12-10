@@ -17,6 +17,8 @@ export interface FeedThemeCSSVariables {
   '--chotto-feed-padding': string;
   /** Позиционирование ленты сообщений */
   '--chotto-feed-position': string;
+  /** Порядок наложения обёртки ленты сообщений */
+  '--chotto-feed-wrapper-z-index': string;
 
   // Loading
   '--chotto-feed-loading-margin': string;
