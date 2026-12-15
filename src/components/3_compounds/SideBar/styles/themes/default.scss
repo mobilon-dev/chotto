@@ -1,7 +1,8 @@
 [data-theme="light"] {
-  --chotto-sidebar-padding-container: 0 8px 7px 8px;
+  --chotto-sidebar-padding-container: 0 0 7px 0;
   --chotto-sidebar-row-gap-list: 14px;
   --chotto-sidebar-list-fixed-border-top: none;
+  --chotto-sidebar-hover-radius: 2px;
   // Container
   --chotto-sidebar-container-display: flex;
   --chotto-sidebar-container-flex-direction: column;
@@ -22,7 +23,7 @@
   // List fixed
   --chotto-sidebar-layout-extended-first-col-bg: #f5f5f5;
   --chotto-sidebar-list-fixed-padding: 12px 10px 22px;
-  --chotto-sidebar-list-fixed-margin-bottom: 15px;
+  --chotto-sidebar-list-fixed-margin-bottom: 9px;
   --chotto-sidebar-list-fixed-display: flex;
   --chotto-sidebar-list-fixed-flex-direction: column;
   --chotto-sidebar-list-fixed-after-content: '';
@@ -34,12 +35,10 @@
   --chotto-sidebar-list-fixed-border-bottom-width: 1px;
   --chotto-sidebar-list-fixed-border-bottom-color: #ccc;
   --chotto-sidebar-list-fixed-border-bottom-display: block;
-  --chotto-sidebar-item-before-background-color-hover: var(--chotto-theme-item-background-color-hover, #EAE8E7);
-  
   // List
   --chotto-sidebar-list-display: flex;
   --chotto-sidebar-list-flex-direction: column;
-  --chotto-sidebar-list-padding: 0;
+  --chotto-sidebar-list-padding: 6px 8px 0;
   --chotto-sidebar-list-z-index: 2;
   
   // Item
@@ -53,16 +52,16 @@
   --chotto-sidebar-item-border-radius: 0;
   --chotto-sidebar-item-before-content: '';
   --chotto-sidebar-item-before-position: absolute;
-  --chotto-sidebar-item-before-width: calc(var(--chotto-theme-avatar-small-size) + 15px);
-  --chotto-sidebar-item-before-height: var(--chotto-theme-avatar-small-size);
-  --chotto-sidebar-hover-radius: 10px;
+  --chotto-sidebar-item-before-width: calc(var(--chotto-theme-avatar-small-size) + 24px);
+  --chotto-sidebar-item-before-height: calc(var(--chotto-theme-avatar-small-size) + 12px);
   --chotto-sidebar-item-before-background-color: transparent;
-  --chotto-sidebar-item-before-top: 0;
+  --chotto-sidebar-item-before-top: -6px;
   --chotto-sidebar-item-before-left: 50%;
   --chotto-sidebar-item-before-transform: translateX(-50%);
   --chotto-sidebar-item-before-z-index: 0;
   --chotto-sidebar-item-before-transition: background-color 0.2s ease;
   --chotto-sidebar-item-before-pointer-events: none;
+  --chotto-sidebar-item-before-background-color-hover: #FFFFFF;
   
   // Item span
   --chotto-sidebar-unread-text-color: var(--chotto-theme-unread-text-color);
@@ -111,16 +110,16 @@
   // Settings button
   --chotto-sidebar-settings-btn-background: none;
   --chotto-sidebar-settings-btn-border: none;
-  --chotto-sidebar-settings-btn-padding: 12px;
+  --chotto-sidebar-settings-btn-padding: 13px 19px;
   --chotto-sidebar-settings-btn-margin: 0;
   --chotto-sidebar-settings-btn-outline: none;
   --chotto-sidebar-settings-btn-cursor: pointer;
   --chotto-sidebar-settings-btn-display: inline-flex;
   --chotto-sidebar-settings-btn-align-items: center;
   --chotto-sidebar-settings-btn-justify-content: center;
-  --chotto-sidebar-settings-btn-border-radius: 50%;
+  --chotto-sidebar-settings-btn-border-radius: 2px;
   --chotto-sidebar-settings-btn-transition: background-color 0.2s;
-  --chotto-sidebar-settings-btn-hover-background-color: var(--chotto-theme-item-background-color-hover, #EAE8E7);
+  --chotto-sidebar-settings-btn-hover-background-color: #FFFFFF;
   --chotto-sidebar-settings-icon-color: var(--chotto-theme-secondary-text-color, #5F5F5F);
   --chotto-sidebar-settings-btn-position: relative;
 
@@ -132,8 +131,8 @@
   --chotto-sidebar-settings-indicator-background-color: #DC3545;
   --chotto-sidebar-settings-indicator-z-index: 2;
   --chotto-sidebar-settings-indicator-position: absolute;
-  --chotto-sidebar-settings-indicator-top: 10px;
-  --chotto-sidebar-settings-indicator-right: 10px;
+  --chotto-sidebar-settings-indicator-top: 11px;
+  --chotto-sidebar-settings-indicator-right: 17px;
   --chotto-sidebar-settings-indicator-transform: translate(35%, -35%);
   --chotto-sidebar-settings-indicator-tooltip-line-height: 0;
   

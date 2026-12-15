@@ -222,6 +222,12 @@ const props = defineProps({
     required: false,
     default: 8000,
   },
+  /** Страница настроек открыта: синяя полоска выбора у иконки шестерёнки */
+  settingsActive: {
+    type: Boolean,
+    required: false,
+    default: false,
+  },
 });
 
 const items = toRef(props, 'sidebarItems');
@@ -260,8 +266,17 @@ const selectItem = (itemId) => {
 };
 
 const onItemClick = (event, itemId) => {
-  animateBarToTarget(event.currentTarget);
+  settingsSelected.value = false;
+  animateBarTo(event.currentTarget.querySelector('.sidebar__image'));
   selectItem(itemId);
+};
+
+const getSettingsButtonEl = () =>
+  containerRef.value?.querySelector('.sidebar__settings-btn') ?? null;
+
+const selectSettings = () => {
+  settingsSelected.value = true;
+  animateBarTo(getSettingsButtonEl());
 };
 
 const getName = (name) => {
@@ -277,10 +292,11 @@ const handleMenuAction = (action) => {
 };
 
 const handleButtonClick = () => {
-  console.log('Кнопка меню была нажата');
+  selectSettings();
 };
 
 const handleSettingsImmediateClick = () => {
+  selectSettings();
   emit('settingsClick');
   const first = menuActions.value?.[0];
   if (first && typeof first.action === 'function' && !first.disabled) {
@@ -294,35 +310,43 @@ const barVisible = ref(false);
 const barTop = ref(0);
 const barHeight = ref(40);
 const isAnimating = ref(false);
+const settingsSelected = ref(props.settingsActive);
 
-const computeTopForAvatar = (avatarEl) => {
+const BAR_HEIGHT = 40;
+
+const computeTopForTarget = (targetEl) => {
   const containerEl = containerRef.value;
-  if (!containerEl || !avatarEl) return 0;
+  if (!containerEl || !targetEl) return 0;
   const containerRect = containerEl.getBoundingClientRect();
-  const avatarRect = avatarEl.getBoundingClientRect();
-  const centerY = avatarRect.top + (avatarRect.height / 2);
-  const top = centerY - containerRect.top - barHeight.value / 2;
+  const targetRect = targetEl.getBoundingClientRect();
+  const centerY = targetRect.top + (targetRect.height / 2);
+  const top = centerY - containerRect.top - BAR_HEIGHT / 2;
   return Math.max(0, top);
 };
 
 const syncBarWithSelected = () => {
   if (!containerRef.value) return;
-  const containerEl = containerRef.value;
-  const active = containerEl.querySelector('.sidebar__image--active');
-  if (active) {
-    barTop.value = computeTopForAvatar(active);
+  const target = settingsSelected.value
+    ? getSettingsButtonEl()
+    : containerRef.value.querySelector('.sidebar__image--active');
+  if (target) {
+    barTop.value = computeTopForTarget(target);
     barVisible.value = true;
   } else {
     barVisible.value = false;
   }
 };
 
-const animateBarToTarget = (liEl) => {
+const animateBarTo = (targetEl) => {
   try {
-    if (!liEl || !containerRef.value) return;
-    const avatarEl = liEl.querySelector('.sidebar__image');
-    if (!avatarEl) return;
-    const targetTop = computeTopForAvatar(avatarEl);
+    if (!targetEl || !containerRef.value) return;
+    const targetTop = computeTopForTarget(targetEl);
+
+    if (!barVisible.value) {
+      barTop.value = targetTop;
+      barVisible.value = true;
+      return;
+    }
 
     const MIN_HEIGHT = 12;
     const STEP_MS = 160;
@@ -332,7 +356,7 @@ const animateBarToTarget = (liEl) => {
     setTimeout(() => {
       barTop.value = targetTop;
       requestAnimationFrame(() => {
-        barHeight.value = 40;
+        barHeight.value = BAR_HEIGHT;
         setTimeout(() => {
           isAnimating.value = false;
         }, STEP_MS);
@@ -358,7 +382,30 @@ onUnmounted(() => {
   if (scrollEl) scrollEl.removeEventListener('scroll', syncBarWithSelected);
 });
 
-watch(() => items.value.map(i => i.selected), () => nextTick(syncBarWithSelected));
+watch(
+  () => items.value.map((i) => i.selected),
+  (selectedFlags) => {
+    if (selectedFlags.some(Boolean)) {
+      settingsSelected.value = false;
+    } else if (props.settingsActive) {
+      settingsSelected.value = true;
+    }
+    nextTick(syncBarWithSelected);
+  },
+);
+
+watch(
+  () => props.settingsActive,
+  (active) => {
+    if (active) {
+      settingsSelected.value = true;
+    } else if (!items.value.some((i) => i.selected)) {
+      settingsSelected.value = false;
+    }
+    nextTick(syncBarWithSelected);
+  },
+  { immediate: true },
+);
 
 watch(
   () =>
